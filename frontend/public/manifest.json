@@ -1,0 +1,10 @@
+{
+  "name": "PrivacyShield",
+  "short_name": "PrivacyShield",
+  "description": "Smart Zero-Trust Personal Data Architecture",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060b16",
+  "theme_color": "#060b16",
+  "icons": []
+}

@@ -1,0 +1,105 @@
+import { TaskSpecification } from "../types/privacy";
+
+export const TASK_SPECIFICATIONS: TaskSpecification[] = [
+  {
+    id: "local_financial_health",
+    name: "Local Financial Health & Budget Audit",
+    description:
+      "Computes debt-to-income ratio, savings rate, emergency runway, and risk flags entirely inside the browser without any network transmission.",
+    scenarioLabel: "LOCAL ONLY",
+    requiredInputs: ["monthly_income", "monthly_expenses", "existing_debt", "liquid_savings"],
+    maxAllowedRemoteSensitivity: "PUBLIC",
+    localExecutionSupported: true,
+    remoteExecutionRequired: false,
+    computationalResource: "LOW_BROWSER",
+    minimumInfoNeeded: ["None — 100% local execution"],
+    offlineCompatible: true,
+    requiresReconstruction: false,
+    residualPrivacyNotes:
+      "Zero network egress. Raw data stays in browser memory/IndexedDB only.",
+  },
+  {
+    id: "hybrid_financial_advisory",
+    name: "Hybrid Personalized Financial Advisory",
+    description:
+      "Computes ratios locally, strips all PII, sends only coarse categorical bands to the server for cohort-adjusted guidance, and reconstructs personalized advice in the browser.",
+    scenarioLabel: "HYBRID COMPUTATION",
+    requiredInputs: [
+      "monthly_income",
+      "monthly_expenses",
+      "existing_debt",
+      "age",
+      "location",
+      "risk_appetite",
+    ],
+    maxAllowedRemoteSensitivity: "INTERNAL",
+    localExecutionSupported: true,
+    remoteExecutionRequired: true,
+    remoteEndpoint: "/api/compute",
+    computationalResource: "SERVER_COHORT_MODEL",
+    minimumInfoNeeded: [
+      "pseudonym_id",
+      "income_bracket",
+      "dti_band",
+      "savings_rate_band",
+      "expense_ratio_band",
+      "age_group",
+      "region_tier",
+      "risk_appetite",
+    ],
+    offlineCompatible: true,
+    requiresReconstruction: true,
+    residualPrivacyNotes:
+      "Even coarse brackets + region_tier + age_group carry low-to-moderate re-identification risk if combined with external datasets; exact numbers and direct identifiers are never sent.",
+  },
+  {
+    id: "remote_cohort_benchmark",
+    name: "Remote Cohort Percentile Benchmark",
+    description:
+      "Evaluates where a user's minimized financial posture sits relative to server-side cohort benchmarks using only coarse categorical features.",
+    scenarioLabel: "REMOTE COMPUTATION",
+    requiredInputs: ["monthly_income", "monthly_expenses", "existing_debt", "location"],
+    maxAllowedRemoteSensitivity: "INTERNAL",
+    localExecutionSupported: false,
+    remoteExecutionRequired: true,
+    remoteEndpoint: "/api/compute",
+    computationalResource: "SERVER_COHORT_MODEL",
+    minimumInfoNeeded: [
+      "pseudonym_id",
+      "income_bracket",
+      "dti_band",
+      "savings_rate_band",
+      "expense_ratio_band",
+      "region_tier",
+    ],
+    offlineCompatible: false,
+    requiresReconstruction: true,
+    residualPrivacyNotes:
+      "Server receives categorical bands and a session-scoped SHA-256 pseudonym. No raw profile fields are transmitted.",
+  },
+  {
+    id: "remote_credit_resilience",
+    name: "Remote Credit Resilience Scoring",
+    description:
+      "Runs a server-side actuarial resilience model on minimized financial bands and combines the returned score with local cashflow context.",
+    scenarioLabel: "REMOTE COMPUTATION",
+    requiredInputs: ["monthly_income", "monthly_expenses", "existing_debt", "risk_appetite"],
+    maxAllowedRemoteSensitivity: "INTERNAL",
+    localExecutionSupported: false,
+    remoteExecutionRequired: true,
+    remoteEndpoint: "/api/compute",
+    computationalResource: "SERVER_COHORT_MODEL",
+    minimumInfoNeeded: [
+      "pseudonym_id",
+      "income_bracket",
+      "dti_band",
+      "savings_rate_band",
+      "expense_ratio_band",
+      "risk_appetite",
+    ],
+    offlineCompatible: true,
+    requiresReconstruction: true,
+    residualPrivacyNotes:
+      "Actuarial score is derived solely from categorical bands; local reconstruction attaches exact dollar targets inside the browser.",
+  },
+];
