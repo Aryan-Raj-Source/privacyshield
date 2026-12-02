@@ -27,11 +27,13 @@ def create_app(test_config: dict | None = None) -> Flask:
     if test_config:
         app.config.update(test_config)
 
-    allowed_origins = [
-        o.strip()
-        for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
-        if o.strip()
-    ]
+    env_origins = os.getenv("CORS_ORIGINS", "").strip()
+    if env_origins:
+        allowed_origins = [o.strip() for o in env_origins.split(",") if o.strip()]
+    elif os.getenv("VERCEL_URL"):
+        allowed_origins = [f"https://{os.getenv('VERCEL_URL').strip()}"]
+    else:
+        allowed_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
     CORS(app, resources={r"/api/*": {"origins": allowed_origins}})
 
     metrics = MetricsStore()

@@ -40,4 +40,6 @@ class MetricsStore:
                 "rejected_requests": self._rejected_requests,
                 "task_counts": dict(self._task_counts),
                 "pii_retained": False,
+                "scope": "instance_ephemeral",
+                "note": "In-memory per-instance counters; resets on serverless cold start.",
             }

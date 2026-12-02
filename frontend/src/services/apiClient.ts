@@ -1,7 +1,11 @@
 import { ExecutionMode, MinimizationReport, RemoteComputeResponse } from "../types/privacy";
 import { networkMonitor } from "./networkMonitor";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+// In production (Vercel), default to same-origin relative `/api/*` requests.
+// In local development, default to the local Flask server unless overridden.
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ??
+  (import.meta.env.PROD ? "" : "http://localhost:5000");
 
 export const apiClient = {
   async checkHealth(): Promise<{ status: string; zero_raw_pii_policy: boolean }> {
